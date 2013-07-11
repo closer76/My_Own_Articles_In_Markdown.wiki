@@ -65,7 +65,7 @@ cclo@kennethlo-ubuntu:~/projects$
 
 「等一下！明明 STRUCT_A 中的兩個資料成員 b 和 i 的體積分別是 1 和 4 個 byte，為什麼合起來變成 STRUCT_A 之後，就變成 8 個 byte 了呢？」
 
-是啊！為什麼呢？我們來把 `myVar.b` 和 `myVar.i` 的記憶體位置印出來看看好了：
+是啊！為什麼呢？我們來把 `myVar.b` 和 `myVar.i` 的記憶體位址印出來看看好了：
 
 ```cpp
 // File: data_align_2.C
@@ -87,7 +87,7 @@ int main(void)
     cout << "Size of myVar.i = " << sizeof(myVar.i) << endl;
     cout << "Size of myVar   = " << sizeof(myVar) << endl;
 
-    // 印出 myVar 中所有成員的記憶體位置
+    // 印出 myVar 中所有成員的記憶體位址
     cout << endl;
     cout << "Addr of myVar.b = " << &myVar.b << endl;
     cout << "Addr of myVar.i = " << &myVar.i << endl;
@@ -109,10 +109,79 @@ Addr of myVar.i = 0x7fff41fe3e04
 cclo@kennethlo-ubuntu:~/projects$ 
 ```
 
-你可以試著多跑幾次，
+你可以試著多跑幾次，雖然每次跑出來的記憶體位址可能不一樣，但都會符合兩件事實：
+
+1. `myVar.i` 的位址一定是 4 的倍數，而且 `myVar` 的位址（也就是 `myVar.b` 的位址）也是 4 的倍數。
+2. 雖然 `myVar.b` 的體積只有 1 byte，但 `myVar.i` 的位址卻是在「`myVar.b` 的位址 + 4」，而非「`myVar.b` 的位址 + 1」。
+
+這其實是作業系統和編譯器幫你做的安排。那為什麼它們要這樣做呢？這和 CPU 的結構設計有關係。
+
+現代大部份的 CPU 在讀取記憶體內容的時候，並不是 1 個 byte 1 個 byte 讀取的，而是依照其資料線的寬度，一次讀取數個 byte（目前一般來說是 4 個 byte，也就是 32 個 bit）的資料。而且通常讀取位址的起始位置也有限制，例如一次要讀 4 個 byte，那麼開始的位址就必須是 4 的倍數。這個單位我們一般稱為 **chunk**。假設我們有個這樣的組語指令：（下面的組語是參考 GNU Assembler 的語法編出來的，實際 CPU 可能沒有 MOVL 這樣的指令，僅供參考）
+
+```gas
+    # 從絕對位址 0x98760003 開始，搬 4 個 byte 的資料到 R9 暫存器
+    MOVL         $0x98760003, %r8
+    MOVL         (%r8), %r9
+```
+
+在大部份 RISC 系列的 CPU（如 ARM、PowerPC 等）上並不支援「跨 chunk」存取記憶體。若是你要求 CPU 執行上面的指令的話，CPU 可能會因為無法執行而產生例外狀況。至於 x86 系列的 CPU，雖然可以執行，但一般來說執行效率會比較差。
+
+在不支援「跨 chunk 存取記憶體」的 CPU 上，若是硬要做的話，必須要讀取前後的 2 個 chunk 的內容，然後再湊成我們想要的結果：
+
+```gas
+    # 先將 0x98760000 這個 chunk 搬進來，取出 0x98760003 開始的 1 個 byte。
+    # 假設這顆 CPU 為 little-endian，則此 byte 為最低的那個 byte。
+    MOVL         $0x98760000, %r8
+    MOVL         (%r8), %r10
+    ANDL         $0x000000FF, %r10  # 留下最後的 1 個 byte
+    # 然後再讀進 0x98760004 那個 chunk，取出 0x98760004~0x98760006 這 3 個
+    # byte，往高位元 shift 8 個 bit。
+    MOVL         $0x98760004, %r8
+    MOVL         (%r8), %r9
+    SALL         $0x08, %r9         # R9 往左 shift 8 bits
+    # 最後再把兩次取得的結果組合成我們想要的內容
+    ORL          %r9, %r10
+```
+
+原本只需要存取記憶體 1 次，現在必須要存取 2 次，還需要加上額外的運算，可想而知的是速度一定會變慢。
+
+因此，為了克服這個問題，作業系統在配置記憶體的時候會以 chunk 為單位；而編譯器在安排資料結構時，也會避免產生必須跨 chunk 存取的狀況。我們上面的例子，`myVar.i` 被安排在 `0x7fff41fe3e04` 而不是 `0x7fff41fe3e01`，就是這個原因。
+
+```cpp
+// File: data_align_3.C
+
+#include <iostream>
+
+using namespace std;
+
+#pragma pack(push,1)	/* 加入這一行 */
+struct STRUCT_A {
+    bool b;
+    int  i;
+};
+#pragma pack(pop)	/* 還有這一行 */
+
+int main(void)
+{
+    STRUCT_A myVar;
+
+    cout << "Size of myVar.b = " << sizeof(myVar.b) << endl;
+    cout << "Size of myVar.i = " << sizeof(myVar.i) << endl;
+    cout << "Size of myVar   = " << sizeof(myVar) << endl;
+
+    // 印出 myVar 中所有成員的記憶體位置
+    cout << endl;
+    cout << "Addr of myVar.b = " << &myVar.b << endl;
+    cout << "Addr of myVar.i = " << &myVar.i << endl;
+
+    return 0;
+}
+```
 
 ### 參考資料 ###
 
 - [布林](https://zh.wikipedia.org/wiki/%E5%B8%83%E6%9E%97%E5%80%BC) (Wikipedia)
 - [Is sizeof(bool) defined?](http://stackoverflow.com/questions/4897844/is-sizeofbool-defined) (StackOverflow)
 - [bool (C++)](http://msdn.microsoft.com/en-us/library/tf4dy80a.aspx) (MSDN)
+- [Windows Data Alignment on IPF, x86, and x64](http://msdn.microsoft.com/en-us/library/aa290049(v=vs.71).aspx) (MSDN)
+- [Data alignment for speed: myth or reality?](http://lemire.me/blog/archives/2012/05/31/data-alignment-for-speed-myth-or-reality/) by Daniel Lemire
