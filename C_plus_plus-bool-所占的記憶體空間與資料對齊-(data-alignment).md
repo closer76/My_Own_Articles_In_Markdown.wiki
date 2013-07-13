@@ -212,3 +212,4 @@ cclo@kennethlo-ubuntu:~/projects$
 - [Windows Data Alignment on IPF, x86, and x64](http://msdn.microsoft.com/en-us/library/aa290049(v=vs.71).aspx) (MSDN)
 - [Data alignment for speed: myth or reality?](http://lemire.me/blog/archives/2012/05/31/data-alignment-for-speed-myth-or-reality/) by Daniel Lemire
 
+test
