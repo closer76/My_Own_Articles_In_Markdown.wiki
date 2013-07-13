@@ -145,7 +145,11 @@ cclo@kennethlo-ubuntu:~/projects$
 
 原本只需要存取記憶體 1 次，現在必須要存取 2 次，還需要加上額外的運算，可想而知的是速度一定會變慢。
 
-因此，為了克服這個問題，作業系統在配置記憶體的時候會以 chunk 為單位；而編譯器在安排資料結構時，也會避免產生必須跨 chunk 存取的狀況。我們上面的例子，`myVar.i` 被安排在 `0x7fff41fe3e04` 而不是 `0x7fff41fe3e01`，就是這個原因。
+因此，為了克服這個問題，作業系統在配置記憶體的時候會以 chunk 為單位；而編譯器在安排資料結構時，也會避免產生必須跨 chunk 存取的狀況。我們上面的例子，`myVar.i` 被安排在 `0x7fff41fe3e04` 而不是 `0x7fff41fe3e01`，就是這個原因。這樣的行為，我們就稱之為**資料對齊 (Data Alignment)**。
+
+「編譯器一定要這麼雞婆嗎？我就是不想要浪費記憶體空間，就算執行的速度再慢也沒有關係！」
+
+如果你真的有需要的話，沒問題。一般有做資料對齊的編譯器都會提供關掉這個功能的做法。以 Visual C++ 和 GCC 來說，你可以在「不想做資料對齊」的資料結構前後加上兩行 `#pragma` 指令：
 
 ```cpp
 // File: data_align_3.C
@@ -178,6 +182,28 @@ int main(void)
 }
 ```
 
+（每一套編譯器的做法可能不太一樣，不過 Visual C++ 和 GCC 在這件事情上剛好有共識。）
+
+輸出的結果如下：
+
+```
+cclo@kennethlo-ubuntu:~/projects$ ./a.out
+Size of myVar.b = 1
+Size of myVar.i = 4
+Size of myVar   = 5
+
+Addr of myVar.b = 0x7fff41fe3e00
+Addr of myVar.i = 0x7fff41fe3e01
+cclo@kennethlo-ubuntu:~/projects$ 
+```
+
+嗯，看樣子 `myVar.i` 的確乖乖地貼在 `myVar.b` 後面了。很好。
+
+## 延伸思考 ##
+
+1. 「強制關閉資料對齊功能」所產生出來的資料結構，和一般情況（開啟資料對齊）所產生出來的資料結構，編譯器會產生出不同的機械語言來處理嗎？我們可以要求編譯器產生組語程式，然後再觀察組語程式的內容；或者可以直接從除錯器的反組譯視窗觀察。
+2. 8 位元的 CPU（例如 8051）、編譯器（例如 Keil C51）會做資料對齊嗎？
+
 ### 參考資料 ###
 
 - [布林](https://zh.wikipedia.org/wiki/%E5%B8%83%E6%9E%97%E5%80%BC) (Wikipedia)
@@ -185,3 +211,4 @@ int main(void)
 - [bool (C++)](http://msdn.microsoft.com/en-us/library/tf4dy80a.aspx) (MSDN)
 - [Windows Data Alignment on IPF, x86, and x64](http://msdn.microsoft.com/en-us/library/aa290049(v=vs.71).aspx) (MSDN)
 - [Data alignment for speed: myth or reality?](http://lemire.me/blog/archives/2012/05/31/data-alignment-for-speed-myth-or-reality/) by Daniel Lemire
+
