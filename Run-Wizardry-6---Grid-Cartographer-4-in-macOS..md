@@ -11,11 +11,11 @@
 
 	2. Launch Terminal and execute the following command to install necessary dependencies:
 
-		brew install sdl sdl_sound sdl_net libpng
+			brew install sdl sdl_sound sdl_net libpng
 
 	3. Execute this command to check if `sdl`, `sdl_sound`, `sdl_net` and `libpng` have been installed:
 
-		brew list
+			brew list
 		
 	4. Now DW's DOSBox should work. Try if can see the orange splash screen & DOS prompt now.
 
@@ -23,7 +23,7 @@
 
 	1. Make a new working directory, say `~/wiz6`.
 	
-	2. Use this terminal command to copy original game files to our working directory (it's quite long! Make sure input in one single command):
+	2. Use this terminal command to copy original game files to a subdirectory under our working directory, say `~/wiz6/gamedir` (the command is quite long! Make sure input in one single command):
 	
 			cp -R /Applications/Wizardry\ 6.app/Contents/Resources/game/Wizardry\ 6.app/Contents/Resources/Wizardry\ 6.boxer/C\ Wizardry\ 6.harddisk/ ~/wiz6/gamedir
 
@@ -51,7 +51,7 @@
 
 	1. Launch Terminal, and execute:
 	
-		cd ~/wiz6; ./dosbox
+			cd ~/wiz6; ./dosbox
 		
 	2. Launch GC4 from Launchpad.
 
@@ -65,7 +65,7 @@
 	
 	4. Search and add 'Run Shell Script' action, and input the following line as script:
 	
-		open -a ~/wiz6/dosbox --args -conf ~/wiz6/dosbox.conf
+			open -a ~/wiz6/dosbox --args -conf ~/wiz6/dosbox.conf
 	
 	5. Search and add 'Launch Application' action, and select 'Grid Cartographer 4' in list box.
 	
