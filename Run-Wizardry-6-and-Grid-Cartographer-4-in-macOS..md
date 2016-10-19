@@ -1,4 +1,4 @@
-1. Buy a copy of [Wizardry 6 & 7 from GOG.com](https://www.gog.com/game/wizardry_6_7) (You can get it from [Steam](http://store.steampowered.com/app/245410/) if you prefer, but I'll take the GOG.com version as the example) and install Wizardry 6.
+1. Buy a copy of [Wizardry 6 & 7 from GOG.com](https://www.gog.com/game/wizardry_6_7) (You can get it from [Steam](http://store.steampowered.com/app/245410/) if you prefer since we need only original game files, but I'll take the GOG.com version as the example) and install Wizardry 6.
 
 2. Buy [Grid Cartographer 4](http://www.davidwaltersdevelopment.com/tools/gridcart/) and install it.
 
