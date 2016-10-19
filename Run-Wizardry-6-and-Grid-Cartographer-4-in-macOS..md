@@ -17,11 +17,13 @@
 
 			brew list
 		
-	4. Now DW's DOSBox should work. Try if can see the orange splash screen & DOS prompt now.
+	4. Now DW's DOSBox should work. Try if you can see the orange splash screen & DOS prompt now.
 
 5. The Wizardry 6 provied by GOG.com uses their own customized DOSBox so we are not able to simply subsitute the executable with DW's one; instead, we are going to extract Wizardry 6's original files and use DW's DOSBox to execute it. Here are my steps:
 
 	1. Make a new working directory, say `~/wiz6`.
+
+			mkdir ~/wiz6
 	
 	2. Use this terminal command to copy original game files to a subdirectory under our working directory, say `~/wiz6/gamedir` (the command is quite long! Make sure input in one single command):
 	
